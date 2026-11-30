@@ -1,0 +1,26 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# dbt Core artifacts
+**/target/
+**/dbt_packages/
+**/logs/
+
+# Local Docker volumes / data dumps
+pgdata/
+*.db
+*.duckdb
+
+# OS & Editors
+.DS_Store
+.vscode/
+.idea/terminal_logs/
