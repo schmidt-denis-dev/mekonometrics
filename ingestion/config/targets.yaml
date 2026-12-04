@@ -1,0 +1,18 @@
+# ingestion/config/targets.yaml
+targets:
+  - id: vn_danang_rentals_fazwaz
+    connector: fazwaz
+    country: vn
+    city: danang
+    vertical: rentals
+    params:
+      url: "https://www.fazwaz.vn/property-for-rent/vietnam/da-nang"
+
+  # Adding HCMC or Thailand later = just 6 lines, zero code changes
+  - id: vn_hcmc_rentals_fazwaz
+    connector: fazwaz
+    country: vn
+    city: hcmc
+    vertical: rentals
+    params:
+      url: "https://www.fazwaz.vn/property-for-rent/vietnam/ho-chi-minh"
