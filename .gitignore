@@ -24,3 +24,4 @@ pgdata/
 .DS_Store
 .vscode/
 .idea/terminal_logs/
+.terminal_logs/
