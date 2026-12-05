@@ -1,18 +1,72 @@
 # ingestion/config/targets.yaml
 targets:
-  - id: vn_danang_rentals_fazwaz
+  # --- Macro / FX ---
+  - id: vn_fx_usd
+    connector: fx_api
+    country: vn
+    city: national
+    vertical: macro
+    params:
+      base_currency: USD
+
+  # --- Da Nang Rentals (FazWaz) ---
+  - id: vn_danang_ngu_hanh_son_rentals_fazwaz
     connector: fazwaz
     country: vn
     city: danang
     vertical: rentals
     params:
-      url: "https://www.fazwaz.vn/property-for-rent/vietnam/da-nang"
+      district: ngu_hanh_son
+      url: "https://www.fazwaz.vn/property-for-rent/vietnam/da-nang/ngu-hanh-son"
+      max_pages: 3
 
-  # Adding HCMC or Thailand later = just 6 lines, zero code changes
-  - id: vn_hcmc_rentals_fazwaz
+  - id: vn_danang_son_tra_rentals_fazwaz
+    connector: fazwaz
+    country: vn
+    city: danang
+    vertical: rentals
+    params:
+      district: son_tra
+      url: "https://www.fazwaz.vn/property-for-rent/vietnam/da-nang/son-tra"
+      max_pages: 3
+
+  - id: vn_danang_hai_chau_rentals_fazwaz
+    connector: fazwaz
+    country: vn
+    city: danang
+    vertical: rentals
+    params:
+      district: hai_chau
+      url: "https://www.fazwaz.vn/property-for-rent/vietnam/da-nang/hai-chau"
+      max_pages: 3
+
+  # --- Ho Chi Minh City Rentals (FazWaz) ---
+  - id: vn_hcmc_district_1_rentals_fazwaz
     connector: fazwaz
     country: vn
     city: hcmc
     vertical: rentals
     params:
-      url: "https://www.fazwaz.vn/property-for-rent/vietnam/ho-chi-minh"
+      district: district_1
+      url: "https://www.fazwaz.vn/property-for-rent/vietnam/ho-chi-minh/district-1"
+      max_pages: 3
+
+  - id: vn_hcmc_district_2_rentals_fazwaz
+    connector: fazwaz
+    country: vn
+    city: hcmc
+    vertical: rentals
+    params:
+      district: district_2
+      url: "https://www.fazwaz.vn/property-for-rent/vietnam/ho-chi-minh/district-2"
+      max_pages: 3
+
+  - id: vn_hcmc_binh_thanh_rentals_fazwaz
+    connector: fazwaz
+    country: vn
+    city: hcmc
+    vertical: rentals
+    params:
+      district: binh_thanh
+      url: "https://www.fazwaz.vn/property-for-rent/vietnam/ho-chi-minh/binh-thanh"
+      max_pages: 3
