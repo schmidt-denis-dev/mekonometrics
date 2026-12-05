@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mekonometrics_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mekonometrics}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mekonometrics}
+      POSTGRES_DB: ${POSTGRES_DB:-mekonometrics}
+      TZ: UTC
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/01_init_schemas.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Run on demand: docker compose --profile ingestion run --rm ingestion
+  ingestion:
+    profiles: ["ingestion"]
+    build:
+      context: .
+      dockerfile: docker/ingestion/Dockerfile
+    container_name: mekonometrics_ingestion
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-mekonometrics}:${POSTGRES_PASSWORD:-mekonometrics}@postgres:5432/${POSTGRES_DB:-mekonometrics}
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./ingestion/config/targets.yaml:/app/ingestion/config/targets.yaml:ro
+
+  # Optional lightweight DB browser: docker compose --profile tools up -d
+  adminer:
+    profiles: ["tools"]
+    image: adminer:4
+    container_name: mekonometrics_adminer
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${ADMINER_PORT:-8080}:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+
+volumes:
+  pgdata:
