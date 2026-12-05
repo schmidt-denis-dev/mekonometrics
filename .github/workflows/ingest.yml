@@ -1,0 +1,50 @@
+name: Daily Ingestion
+
+on:
+  schedule:
+    # Runs daily at 15:17 UTC (22:17 Da Nang time) to avoid top-of-the-hour congestion
+    - cron: "17 15 * * *"
+  workflow_dispatch:
+    inputs:
+      max_pages:
+        description: "Optional override for params.max_pages (e.g. 15 for a backfill)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mekonometrics-ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Run ingestion pipeline
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MAX_PAGES: ${{ inputs.max_pages }}
+        run: |
+          args=(--no-alerts)
+          if [ -n "$MAX_PAGES" ]; then
+            args+=(--max-pages "$MAX_PAGES")
+          fi
+          uv run python -m ingestion.run "${args[@]}"
