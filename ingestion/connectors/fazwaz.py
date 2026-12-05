@@ -255,6 +255,8 @@ class FazWazConnector(BaseConnector):
 
                 payload["source_page_url"] = url
                 payload["page_number"] = page
+                if district := target.params.get("district"):
+                    payload["target_district"] = str(district)
 
                 yield RawRecord.from_target(
                     target,
