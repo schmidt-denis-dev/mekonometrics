@@ -32,21 +32,32 @@ BI Dashboards (Metabase) & Automated Pipeline Alerts (Telegram)
 ## Repository Structure
 
 ```text
-mekonometrics-platform/
+mekonometrics/
+├── docker/
+│   ├── ingestion/
+│   │   └── Dockerfile         # uv-based Python 3.12 ingestion image
+│   └── postgres/
+│       └── init.sql           # Bootstraps raw, staging, and marts schemas
+├── docs/                      # Architecture notes and project documentation
 ├── ingestion/
 │   ├── config/
 │   │   └── targets.yaml       # Declarative registry of cities, verticals, and targets
-│   ├── connectors/            # Reusable platform connectors (BaseConnector, fx_api, etc.)
+│   ├── connectors/
+│   │   ├── __init__.py        # Connector registry (get_connector)
+│   │   ├── base.py            # Abstract BaseConnector contract
+│   │   ├── fazwaz.py          # FazWaz rental listings extractor (JSON-LD + HTML)
+│   │   └── fx_api.py          # Daily foreign exchange rates connector
 │   ├── core/
-│   │   ├── contracts.py       # Pydantic TargetConfig & RawRecord schemas
+│   │   ├── alerts.py          # Telegram pulse-check summaries & crash/0-row warnings
+│   │   ├── contracts.py       # Pydantic TargetConfig & RawRecord gatekeepers
 │   │   ├── http.py            # Resilient httpx client (timeouts, backoff, Retry-After)
 │   │   └── loader.py          # Streaming psycopg v3 batch loader -> raw.<connector>
-│   └── run.py                 # CLI entrypoint
-├── docker-compose.yml         # PostgreSQL, on-demand ingestion runner, optional Adminer UI
-├── Dockerfile                 # uv-based Python 3.12 ingestion image
-├── init.sql                   # Bootstraps raw, staging, and marts schemas
+│   └── run.py                 # CLI entrypoint with fault isolation & dry-run support
+├── src/
+│   └── mekonometrics/         # Root Python package entrypoint
+├── docker-compose.yml         # PostgreSQL 16, on-demand ingestion runner, optional Adminer UI
 ├── pyproject.toml             # Root uv environment & dependencies
-├── .env.example               # Environment variable template
+├── .env.example               # Environment variable template (Postgres + Telegram)
 └── README.md
 ```
 
@@ -60,10 +71,11 @@ mekonometrics-platform/
 
 ### 1. Clone & Configure Environment
 ```bash
-git clone [https://github.com/](https://github.com/)<your-username>/mekonometrics-platform.git
-cd mekonometrics-platform
+git clone git@github.com:schmidt-denis-dev/mekonometrics.git
+cd mekonometrics
 cp .env.example .env
 ```
+*(`.env.example` defaults PostgreSQL to host port `5433` to avoid conflicting with a local Postgres instance on `5432`, and includes optional `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` vars for pulse-check alerts.)*
 
 ### 2. Start PostgreSQL
 ```bash
@@ -78,7 +90,13 @@ docker compose --profile tools up -d
 ### 3. Install Dependencies & Run Ingestion
 ```bash
 uv sync
+
+# Run all enabled targets
 uv run python -m ingestion.run
+
+# Useful flags for local testing
+uv run python -m ingestion.run --connector fx_api --dry-run
+uv run python -m ingestion.run --target vn_danang_rentals_fazwaz --no-alerts
 ```
 Or run the containerized ingestion job:
 ```bash
@@ -90,7 +108,7 @@ docker compose --profile ingestion run --rm ingestion
 ## Roadmap
 
 * [x] **Phase 1 — Core Ingestion & Raw Storage:** Pydantic data contracts, resilient HTTP client, streaming Postgres `JSONB` loader, Docker Compose blueprint.
-* [ ] **Phase 2 — Live Data Collection:** CLI runner (`run.py`), daily FX + Da Nang/HCMC rental connectors, Telegram row-count & failure alerts, scheduled cloud execution.
+* [ ] **Phase 2 — Live Data Collection:** CLI runner (`run.py`), daily FX + FazWaz rental connectors, and Telegram alerts implemented; scheduled cloud execution next.
 * [ ] **Phase 3 — Warehouse Modeling (`dbt Core`):** `staging` views, `intermediate` currency/district normalization, SCD Type 2 price-drop snapshots, Kimball `marts`, and automated `schema.yml` tests.
 * [ ] **Phase 4 — Delivery & DataOps:** GitHub Actions CI, Metabase dashboards, orchestration (Airflow/Dagster), and Infrastructure-as-Code (Terraform).
 
