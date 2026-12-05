@@ -109,6 +109,7 @@ name = "mekonometrics"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "beautifulsoup4" },
     { name = "bs4" },
     { name = "httpx" },
     { name = "psycopg", extra = ["binary"] },
@@ -118,6 +119,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "beautifulsoup4", specifier = ">=4.15.0" },
     { name = "bs4", specifier = ">=0.0.2" },
     { name = "httpx", specifier = ">=0.29.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.9" },
