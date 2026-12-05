@@ -76,6 +76,7 @@ def run_pipeline(
     target_ids: list[str] | None = None,
     connector_name: str | None = None,
     batch_size: int = 500,
+    max_pages_override: int | None = None,
     dry_run: bool = False,
     enable_alerts: bool = True,
 ) -> int:
@@ -93,6 +94,15 @@ def run_pipeline(
     if not targets:
         logger.warning("No enabled targets matched the given filters.")
         return 0
+
+    if max_pages_override is not None:
+        if max_pages_override < 1:
+            raise ValueError("--max-pages must be >= 1")
+        targets = [
+            t.model_copy(update={"params": {**t.params, "max_pages": max_pages_override}})
+            for t in targets
+        ]
+        logger.info("Overriding max_pages=%d for %d target(s)", max_pages_override, len(targets))
 
     loader = None if dry_run else PostgresRawLoader(batch_size=batch_size)
     results: dict[str, int] = {}
@@ -174,6 +184,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="PostgreSQL batch insert size (default: 500).",
     )
     parser.add_argument(
+        "--max-pages",
+        type=int,
+        default=None,
+        help="Override params.max_pages for all selected targets (useful for backfills).",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Fetch and validate records without writing to PostgreSQL or sending alerts.",
@@ -198,6 +214,7 @@ def main(argv: list[str] | None = None) -> int:
         target_ids=args.targets,
         connector_name=args.connector,
         batch_size=args.batch_size,
+        max_pages_override=args.max_pages,
         dry_run=args.dry_run,
         enable_alerts=not args.no_alerts,
     )
