@@ -1,0 +1,35 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Immutable, append-only JSONB landing tables written by ingestion/core/loader.py."
+    schema: raw
+    loaded_at_field: ingested_at_utc
+    freshness:
+      warn_after: { count: 36, period: hour }
+      error_after: { count: 72, period: hour }
+
+    tables:
+      - name: fazwaz
+        description: "Raw FazWaz rental listing snapshots (JSON-LD / HTML payloads)."
+        columns:
+          - name: run_id
+            description: "Unique ingestion run identifier."
+          - name: target_id
+            description: "TargetConfig.id from targets.yaml."
+          - name: source_item_id
+            description: "Stable FazWaz unit identifier (e.g. u6959340)."
+          - name: scraped_at_utc
+            description: "UTC timestamp when the listing was scraped."
+          - name: raw_payload
+            description: "Untouched JSONB payload extracted from FazWaz."
+
+      - name: fx_api
+        description: "Daily foreign exchange rate snapshots from open.er-api.com."
+        columns:
+          - name: run_id
+            description: "Unique ingestion run identifier."
+          - name: source_item_id
+            description: "Base currency + UTC date (e.g. USD_2026-12-05)."
+          - name: raw_payload
+            description: "Full FX rates JSONB response."

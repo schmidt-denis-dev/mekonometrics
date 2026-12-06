@@ -1,0 +1,26 @@
+mekonometrics:
+  target: "{{ env_var('DBT_TARGET', 'dev') }}"
+  outputs:
+    # Local Docker PostgreSQL (defaults match .env.example)
+    dev:
+      type: postgres
+      host: "{{ env_var('DBT_PG_HOST', 'localhost') }}"
+      port: "{{ env_var('DBT_PG_PORT', '5433') | as_number }}"
+      user: "{{ env_var('DBT_PG_USER', 'mekonometrics') }}"
+      password: "{{ env_var('DBT_PG_PASSWORD', 'mekonometrics') }}"
+      dbname: "{{ env_var('DBT_PG_DATABASE', 'mekonometrics') }}"
+      schema: staging
+      threads: 4
+      sslmode: "{{ env_var('DBT_PG_SSLMODE', 'prefer') }}"
+
+    # Cloud PostgreSQL (Neon) — all credentials supplied via env vars / GitHub Secrets
+    prod:
+      type: postgres
+      host: "{{ env_var('DBT_PG_HOST') }}"
+      port: "{{ env_var('DBT_PG_PORT', '5432') | as_number }}"
+      user: "{{ env_var('DBT_PG_USER') }}"
+      password: "{{ env_var('DBT_PG_PASSWORD') }}"
+      dbname: "{{ env_var('DBT_PG_DATABASE') }}"
+      schema: staging
+      threads: 4
+      sslmode: require
