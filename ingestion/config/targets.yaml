@@ -17,7 +17,7 @@ targets:
     vertical: rentals
     params:
       district: ngu_hanh_son
-      url: "https://www.fazwaz.vn/property-for-rent/vietnam/da-nang/ngu-hanh-son"
+      url: "https://www.fazwaz.vn/property-for-rent/vietnam/da-nang/ngu-hanh-son?order_by=verification_at%7Cdesc"
       max_pages: 3
 
   - id: vn_danang_son_tra_rentals_fazwaz
@@ -27,7 +27,7 @@ targets:
     vertical: rentals
     params:
       district: son_tra
-      url: "https://www.fazwaz.vn/property-for-rent/vietnam/da-nang/son-tra"
+      url: "https://www.fazwaz.vn/property-for-rent/vietnam/da-nang/son-tra?order_by=verification_at%7Cdesc"
       max_pages: 3
 
   - id: vn_danang_hai_chau_rentals_fazwaz
@@ -37,7 +37,7 @@ targets:
     vertical: rentals
     params:
       district: hai_chau
-      url: "https://www.fazwaz.vn/property-for-rent/vietnam/da-nang/hai-chau"
+      url: "https://www.fazwaz.vn/property-for-rent/vietnam/da-nang/hai-chau?order_by=verification_at%7Cdesc"
       max_pages: 3
 
   # --- Ho Chi Minh City Rentals (FazWaz) ---
@@ -48,7 +48,7 @@ targets:
     vertical: rentals
     params:
       district: district_1
-      url: "https://www.fazwaz.vn/property-for-rent/vietnam/ho-chi-minh/district-1"
+      url: "https://www.fazwaz.vn/property-for-rent/vietnam/ho-chi-minh/district-1?order_by=verification_at%7Cdesc"
       max_pages: 3
 
   - id: vn_hcmc_district_2_rentals_fazwaz
@@ -58,7 +58,7 @@ targets:
     vertical: rentals
     params:
       district: district_2
-      url: "https://www.fazwaz.vn/property-for-rent/vietnam/ho-chi-minh/district-2"
+      url: "https://www.fazwaz.vn/property-for-rent/vietnam/ho-chi-minh/district-2?order_by=verification_at%7Cdesc"
       max_pages: 3
 
   - id: vn_hcmc_binh_thanh_rentals_fazwaz
@@ -68,7 +68,7 @@ targets:
     vertical: rentals
     params:
       district: binh_thanh
-      url: "https://www.fazwaz.vn/property-for-rent/vietnam/ho-chi-minh/binh-thanh"
+      url: "https://www.fazwaz.vn/property-for-rent/vietnam/ho-chi-minh/binh-thanh?order_by=verification_at%7Cdesc"
       max_pages: 3
 
   # --- Da Nang Rentals (Dot Property) ---
@@ -79,7 +79,7 @@ targets:
     vertical: rentals
     params:
       district: ngu_hanh_son
-      url: "https://www.dotproperty.com.vn/en/properties-for-rent/%C4%91%C3%A0-n%E1%BA%B5ng/qu%E1%BA%ADn-ng%C5%A9-h%C3%A0nh-s%C6%A1n"
+      url: "https://www.dotproperty.com.vn/en/properties-for-rent/%C4%91%C3%A0-n%E1%BA%B5ng/qu%E1%BA%ADn-ng%C5%A9-h%C3%A0nh-s%C6%A1n?sort=newest"
       max_pages: 3
 
   - id: vn_danang_son_tra_rentals_dotproperty
@@ -89,7 +89,7 @@ targets:
     vertical: rentals
     params:
       district: son_tra
-      url: "https://www.dotproperty.com.vn/en/properties-for-rent/%C4%91%C3%A0-n%E1%BA%B5ng/qu%E1%BA%ADn-s%C6%A1n-tr%C3%A0"
+      url: "https://www.dotproperty.com.vn/en/properties-for-rent/%C4%91%C3%A0-n%E1%BA%B5ng/qu%E1%BA%ADn-s%C6%A1n-tr%C3%A0?sort=newest"
       max_pages: 3
 
   - id: vn_danang_hai_chau_rentals_dotproperty
@@ -99,7 +99,7 @@ targets:
     vertical: rentals
     params:
       district: hai_chau
-      url: "https://www.dotproperty.com.vn/en/properties-for-rent/%C4%91%C3%A0-n%E1%BA%B5ng/qu%E1%BA%ADn-h%E1%BA%A3i-ch%C3%A2u"
+      url: "https://www.dotproperty.com.vn/en/properties-for-rent/%C4%91%C3%A0-n%E1%BA%B5ng/qu%E1%BA%ADn-h%E1%BA%A3i-ch%C3%A2u?sort=newest"
       max_pages: 3
 
   # --- Ho Chi Minh City Rentals (Dot Property) ---
@@ -110,7 +110,7 @@ targets:
     vertical: rentals
     params:
       district: district_1
-      url: "https://www.dotproperty.com.vn/en/properties-for-rent/h%E1%BB%93-ch%C3%AD-minh/qu%E1%BA%ADn-1"
+      url: "https://www.dotproperty.com.vn/en/properties-for-rent/h%E1%BB%93-ch%C3%AD-minh/qu%E1%BA%ADn-1?sort=newest"
       max_pages: 3
 
   - id: vn_hcmc_district_2_rentals_dotproperty
@@ -120,7 +120,7 @@ targets:
     vertical: rentals
     params:
       district: district_2
-      url: "https://www.dotproperty.com.vn/en/properties-for-rent/h%E1%BB%93-ch%C3%AD-minh/qu%E1%BA%ADn-2"
+      url: "https://www.dotproperty.com.vn/en/properties-for-rent/h%E1%BB%93-ch%C3%AD-minh/qu%E1%BA%ADn-2?sort=newest"
       max_pages: 3
 
   - id: vn_hcmc_binh_thanh_rentals_dotproperty
@@ -130,5 +130,5 @@ targets:
     vertical: rentals
     params:
       district: binh_thanh
-      url: "https://www.dotproperty.com.vn/en/properties-for-rent/h%E1%BB%93-ch%C3%AD-minh/qu%E1%BA%ADn-b%C3%ACnh-th%E1%BA%A1nh"
+      url: "https://www.dotproperty.com.vn/en/properties-for-rent/h%E1%BB%93-ch%C3%AD-minh/qu%E1%BA%ADn-b%C3%ACnh-th%E1%BA%A1nh?sort=newest"
       max_pages: 3
