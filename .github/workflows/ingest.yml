@@ -6,6 +6,16 @@ on:
     - cron: "17 15 * * *"
   workflow_dispatch:
     inputs:
+      connector:
+        description: "Optional connector filter (leave blank to run all enabled targets)"
+        required: false
+        type: choice
+        default: ""
+        options:
+          - ""
+          - fazwaz
+          - dotproperty
+          - fx_api
       max_pages:
         description: "Optional override for params.max_pages (e.g. 15 for a backfill)"
         required: false
@@ -22,7 +32,7 @@ concurrency:
 jobs:
   ingest:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -41,9 +51,13 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CONNECTOR: ${{ inputs.connector }}
           MAX_PAGES: ${{ inputs.max_pages }}
         run: |
           args=(--no-alerts)
+          if [ -n "$CONNECTOR" ]; then
+            args+=(--connector "$CONNECTOR")
+          fi
           if [ -n "$MAX_PAGES" ]; then
             args+=(--max-pages "$MAX_PAGES")
           fi
