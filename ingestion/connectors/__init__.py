@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from ingestion.connectors.base import BaseConnector
+from ingestion.connectors.dotproperty import DotPropertyConnector
 from ingestion.connectors.fazwaz import FazWazConnector
 from ingestion.connectors.fx_api import FxApiConnector
 from ingestion.core.http import HttpClient
 
 CONNECTOR_REGISTRY: dict[str, type[BaseConnector]] = {
+    DotPropertyConnector.name: DotPropertyConnector,
     FazWazConnector.name: FazWazConnector,
     FxApiConnector.name: FxApiConnector,
 }

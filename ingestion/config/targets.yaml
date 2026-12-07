@@ -70,3 +70,65 @@ targets:
       district: binh_thanh
       url: "https://www.fazwaz.vn/property-for-rent/vietnam/ho-chi-minh/binh-thanh"
       max_pages: 3
+
+  # --- Da Nang Rentals (Dot Property) ---
+  - id: vn_danang_ngu_hanh_son_rentals_dotproperty
+    connector: dotproperty
+    country: vn
+    city: danang
+    vertical: rentals
+    params:
+      district: ngu_hanh_son
+      url: "https://www.dotproperty.com.vn/en/properties-for-rent/%C4%91%C3%A0-n%E1%BA%B5ng/qu%E1%BA%ADn-ng%C5%A9-h%C3%A0nh-s%C6%A1n"
+      max_pages: 3
+
+  - id: vn_danang_son_tra_rentals_dotproperty
+    connector: dotproperty
+    country: vn
+    city: danang
+    vertical: rentals
+    params:
+      district: son_tra
+      url: "https://www.dotproperty.com.vn/en/properties-for-rent/%C4%91%C3%A0-n%E1%BA%B5ng/qu%E1%BA%ADn-s%C6%A1n-tr%C3%A0"
+      max_pages: 3
+
+  - id: vn_danang_hai_chau_rentals_dotproperty
+    connector: dotproperty
+    country: vn
+    city: danang
+    vertical: rentals
+    params:
+      district: hai_chau
+      url: "https://www.dotproperty.com.vn/en/properties-for-rent/%C4%91%C3%A0-n%E1%BA%B5ng/qu%E1%BA%ADn-h%E1%BA%A3i-ch%C3%A2u"
+      max_pages: 3
+
+  # --- Ho Chi Minh City Rentals (Dot Property) ---
+  - id: vn_hcmc_district_1_rentals_dotproperty
+    connector: dotproperty
+    country: vn
+    city: hcmc
+    vertical: rentals
+    params:
+      district: district_1
+      url: "https://www.dotproperty.com.vn/en/properties-for-rent/h%E1%BB%93-ch%C3%AD-minh/qu%E1%BA%ADn-1"
+      max_pages: 3
+
+  - id: vn_hcmc_district_2_rentals_dotproperty
+    connector: dotproperty
+    country: vn
+    city: hcmc
+    vertical: rentals
+    params:
+      district: district_2
+      url: "https://www.dotproperty.com.vn/en/properties-for-rent/h%E1%BB%93-ch%C3%AD-minh/qu%E1%BA%ADn-2"
+      max_pages: 3
+
+  - id: vn_hcmc_binh_thanh_rentals_dotproperty
+    connector: dotproperty
+    country: vn
+    city: hcmc
+    vertical: rentals
+    params:
+      district: binh_thanh
+      url: "https://www.dotproperty.com.vn/en/properties-for-rent/h%E1%BB%93-ch%C3%AD-minh/qu%E1%BA%ADn-b%C3%ACnh-th%E1%BA%A1nh"
+      max_pages: 3

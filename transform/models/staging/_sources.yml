@@ -10,6 +10,20 @@ sources:
       error_after: { count: 72, period: hour }
 
     tables:
+      - name: dotproperty
+        description: "Raw Dot Property Vietnam rental listing snapshots (HTML snippet payloads)."
+        columns:
+          - name: run_id
+            description: "Unique ingestion run identifier."
+          - name: target_id
+            description: "TargetConfig.id from targets.yaml."
+          - name: source_item_id
+            description: "Stable Dot Property listing UUID (data-uuid)."
+          - name: scraped_at_utc
+            description: "UTC timestamp when the listing was scraped."
+          - name: raw_payload
+            description: "Untouched JSONB payload extracted from Dot Property."
+
       - name: fazwaz
         description: "Raw FazWaz rental listing snapshots (JSON-LD / HTML payloads)."
         columns:
