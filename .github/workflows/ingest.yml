@@ -46,6 +46,9 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen
 
+      - name: Verify targets.yaml is up to date
+        run: uv run python -m ingestion.config.build_targets --check
+
       - name: Run ingestion pipeline
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}

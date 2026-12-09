@@ -14,7 +14,6 @@ External Sources (APIs, Portals, Public Feeds)
        ▼  [Layer 1: Ingestion — Python 3.12 / uv / httpx / Pydantic]
 PostgreSQL: raw.<connector>  (Immutable, append-only JSONB + metadata envelope)
        │
-       ▼  [Layer 2: Transformation — dbt Core (Planned)]
        ▼  [Layer 2: Transformation — Isolated dbt Core (`transform/`)]
 PostgreSQL: staging -> intermediate -> marts (Kimball fct_/dim_ + SCD Type 2 snapshots)
        │
@@ -23,7 +22,7 @@ BI Dashboards (Metabase) & Automated Pipeline Alerts (Telegram)
 ```
 
 ### Core Design Principles
-* **Config-Driven Ingestion:** Platform logic lives in reusable Python connectors (`ingestion/connectors/`), while cities, verticals, and URLs are declared in `ingestion/config/targets.yaml`. Adding a new city requires zero Python changes.
+* **Config-Driven Ingestion:** Platform logic lives in reusable Python connectors (`ingestion/connectors/`), while canonical geographies live in `registry/locations.yaml` and site templates in `ingestion/config/sites.yaml`, compiled into `ingestion/config/targets.yaml` via `build_targets.py`. Adding a new city or district requires zero Python changes.
 * **Contract-First Data Gatekeeping:** Pydantic models validate both target configs on startup and every `RawRecord` (UTC timestamps, non-empty `NaN`-free JSONB payloads) before hitting PostgreSQL.
 * **Immutable Raw Layer:** Connectors perform zero cleaning or currency conversion—raw payloads land untouched in `raw.<connector>` so downstream SQL logic can be fixed and reprocessed without re-scraping.
 * **Containerized Portability:** Stateful services run via Docker Compose (`postgres:16-alpine`), while Python environments are pinned with `uv`.
@@ -43,10 +42,14 @@ mekonometrics/
 │   └── postgres/
 │       └── init.sql           # Bootstraps raw, staging, and marts schemas
 ├── docs/                      # Architecture notes and project documentation
+├── registry/
+│   └── locations.yaml         # Platform-wide canonical geographies (shared by ingestion & dbt)
 ├── ingestion/
 │   ├── config/
-│   │   └── targets.yaml       # Declarative registry of cities, verticals, and targets
-│   │   └── targets.yaml       # Declarative registry of cities, districts, and targets
+│   │   ├── sites.yaml         # Site URL templates, search/sort tags, and default scrape params
+│   │   ├── static_targets.yaml # Non-matrix targets (e.g. fx_api)
+│   │   ├── build_targets.py   # Compile-time generator -> validates & writes targets.yaml
+│   │   └── targets.yaml       # Auto-generated target manifest consumed by ingestion/run.py
 │   ├── connectors/
 │   │   ├── __init__.py        # Connector registry (get_connector)
 │   │   ├── base.py            # Abstract BaseConnector contract
@@ -58,7 +61,6 @@ mekonometrics/
 │   │   ├── contracts.py       # Pydantic TargetConfig & RawRecord gatekeepers
 │   │   ├── http.py            # Resilient httpx client (timeouts, backoff, Retry-After)
 │   │   └── loader.py          # Streaming psycopg v3 batch loader -> raw.<connector>
-│   └── run.py                 # CLI entrypoint with fault isolation & dry-run support
 │   └── run.py                 # CLI entrypoint (fault isolation, --dry-run, --max-pages)
 ├── transform/                 # Isolated dbt Core project (own uv venv)
 │   ├── macros/
@@ -76,8 +78,6 @@ mekonometrics/
 ├── src/
 │   └── mekonometrics/         # Root Python package entrypoint
 ├── docker-compose.yml         # PostgreSQL 16, on-demand ingestion runner, optional Adminer UI
-├── pyproject.toml             # Root uv environment & dependencies
-├── .env.example               # Environment variable template (Postgres + Telegram)
 ├── pyproject.toml             # Root uv environment & ingestion dependencies
 ├── .env.example               # Environment variable template (Postgres, Telegram, dbt)
 └── README.md
@@ -113,13 +113,15 @@ docker compose --profile tools up -d
 ```bash
 uv sync
 
+# Regenerate targets.yaml after editing registry/locations.yaml or ingestion/config/sites.yaml
+uv run python -m ingestion.config.build_targets
+uv run python -m ingestion.config.build_targets --check
+
 # Run all enabled targets
 uv run python -m ingestion.run
 
-# Useful flags for local testing
 # Useful flags for local testing & backfills
 uv run python -m ingestion.run --connector fx_api --dry-run
-uv run python -m ingestion.run --target vn_danang_rentals_fazwaz --no-alerts
 uv run python -m ingestion.run --target vn_danang_ngu_hanh_son_rentals_fazwaz --no-alerts
 uv run python -m ingestion.run --connector dotproperty --max-pages 15 --no-alerts
 ```
@@ -141,10 +143,8 @@ uv run --directory transform dbt source freshness --profiles-dir .
 ## Roadmap
 
 * [x] **Phase 1 — Core Ingestion & Raw Storage:** Pydantic data contracts, resilient HTTP client, streaming Postgres `JSONB` loader, Docker Compose blueprint.
-* [ ] **Phase 2 — Live Data Collection:** CLI runner (`run.py`), daily FX + FazWaz rental connectors, and Telegram alerts implemented; scheduled cloud execution next.
-* [ ] **Phase 3 — Warehouse Modeling (`dbt Core`):** `staging` views, `intermediate` currency/district normalization, SCD Type 2 price-drop snapshots, Kimball `marts`, and automated `schema.yml` tests.
 * [x] **Phase 2 — Live Data Collection:** CLI runner (`run.py`), daily FX + FazWaz + Dot Property connectors across 6 Da Nang/HCMC districts, Neon Postgres raw storage, Telegram alerts module, and daily GitHub Actions workflow (`ingest.yml`).
-* [ ] **Phase 3 — Warehouse Modeling (`dbt Core`):** Isolated `transform/` project scaffolded with raw source definitions; `staging` views, `intermediate` currency/district normalization, SCD Type 2 price-drop snapshots, Kimball `marts`, and `schema.yml` tests next.
+* [ ] **Phase 3 — Warehouse Modeling (`dbt Core`):** Isolated `transform/` project scaffolded with raw source definitions; `staging` views, `intermediate` currency/district normalization, SCD Type 2 price-drop snapshots, Kimball `marts`, and automated `schema.yml` tests next.
 * [ ] **Phase 4 — Delivery & DataOps:** GitHub Actions CI, Metabase dashboards, orchestration (Airflow/Dagster), and Infrastructure-as-Code (Terraform).
 
 ---
