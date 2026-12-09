@@ -1,0 +1,33 @@
+# ingestion/config/sites.yaml
+# Site-specific URL templates, search/sort tags, and default scrape parameters.
+# Combined with registry/locations.yaml by `ingestion/config/build_targets.py`
+# to generate `ingestion/config/targets.yaml`.
+
+sites:
+  fazwaz:
+    connector: fazwaz
+    slug_style: slug  # Uses ASCII `slug` from registry/locations.yaml
+    countries:
+      vn:
+        base_url: "https://www.fazwaz.vn"
+    verticals:
+      rentals:
+        path_template: "/property-for-rent/{country_slug}/{city}/{district}"
+        query:
+          order_by: "verification_at|desc"
+        default_params:
+          max_pages: 3
+
+  dotproperty:
+    connector: dotproperty
+    slug_style: native  # Uses UTF-8 `native` name (auto percent-encoded in URLs)
+    countries:
+      vn:
+        base_url: "https://www.dotproperty.com.vn"
+    verticals:
+      rentals:
+        path_template: "/en/properties-for-rent/{city}/{district}"
+        query:
+          sort: newest
+        default_params:
+          max_pages: 3

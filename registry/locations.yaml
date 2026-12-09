@@ -1,0 +1,45 @@
+# registry/locations.yaml
+# Platform-wide single source of truth for canonical geographies.
+# Shared by ingestion (target generation) and transform/ (dbt location dimensions).
+# Keep this file scraper-free: site-specific URL overrides belong in ingestion/config/sites.yaml.
+
+countries:
+  vn:
+    name: Vietnam
+    slug: vietnam
+    currency: VND
+    cities:
+      danang:
+        name: Da Nang
+        slug: da-nang
+        native: đà-nẵng
+        districts:
+          ngu_hanh_son:
+            name: Ngu Hanh Son
+            slug: ngu-hanh-son
+            native: quận-ngũ-hành-sơn
+          son_tra:
+            name: Son Tra
+            slug: son-tra
+            native: quận-sơn-trà
+          hai_chau:
+            name: Hai Chau
+            slug: hai-chau
+            native: quận-hải-châu
+      hcmc:
+        name: Ho Chi Minh City
+        slug: ho-chi-minh
+        native: hồ-chí-minh
+        districts:
+          district_1:
+            name: District 1
+            slug: district-1
+            native: quận-1
+          district_2:
+            name: District 2
+            slug: district-2
+            native: quận-2
+          binh_thanh:
+            name: Binh Thanh
+            slug: binh-thanh
+            native: quận-bình-thạnh

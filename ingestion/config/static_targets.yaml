@@ -1,0 +1,12 @@
+# ingestion/config/static_targets.yaml
+# Non-matrix targets (e.g. macro APIs or one-off feeds) that do not expand
+# from registry/locations.yaml + ingestion/config/sites.yaml.
+
+targets:
+  - id: vn_fx_usd
+    connector: fx_api
+    country: vn
+    city: national
+    vertical: macro
+    params:
+      base_currency: USD

@@ -14,6 +14,7 @@ External Sources (APIs, Portals, Public Feeds)
        ▼  [Layer 1: Ingestion — Python 3.12 / uv / httpx / Pydantic]
 PostgreSQL: raw.<connector>  (Immutable, append-only JSONB + metadata envelope)
        │
+       ▼  [Layer 2: Transformation — dbt Core (Planned)]
        ▼  [Layer 2: Transformation — Isolated dbt Core (`transform/`)]
 PostgreSQL: staging -> intermediate -> marts (Kimball fct_/dim_ + SCD Type 2 snapshots)
        │
@@ -44,6 +45,7 @@ mekonometrics/
 ├── docs/                      # Architecture notes and project documentation
 ├── ingestion/
 │   ├── config/
+│   │   └── targets.yaml       # Declarative registry of cities, verticals, and targets
 │   │   └── targets.yaml       # Declarative registry of cities, districts, and targets
 │   ├── connectors/
 │   │   ├── __init__.py        # Connector registry (get_connector)
@@ -56,6 +58,7 @@ mekonometrics/
 │   │   ├── contracts.py       # Pydantic TargetConfig & RawRecord gatekeepers
 │   │   ├── http.py            # Resilient httpx client (timeouts, backoff, Retry-After)
 │   │   └── loader.py          # Streaming psycopg v3 batch loader -> raw.<connector>
+│   └── run.py                 # CLI entrypoint with fault isolation & dry-run support
 │   └── run.py                 # CLI entrypoint (fault isolation, --dry-run, --max-pages)
 ├── transform/                 # Isolated dbt Core project (own uv venv)
 │   ├── macros/
@@ -73,6 +76,8 @@ mekonometrics/
 ├── src/
 │   └── mekonometrics/         # Root Python package entrypoint
 ├── docker-compose.yml         # PostgreSQL 16, on-demand ingestion runner, optional Adminer UI
+├── pyproject.toml             # Root uv environment & dependencies
+├── .env.example               # Environment variable template (Postgres + Telegram)
 ├── pyproject.toml             # Root uv environment & ingestion dependencies
 ├── .env.example               # Environment variable template (Postgres, Telegram, dbt)
 └── README.md
@@ -111,8 +116,10 @@ uv sync
 # Run all enabled targets
 uv run python -m ingestion.run
 
+# Useful flags for local testing
 # Useful flags for local testing & backfills
 uv run python -m ingestion.run --connector fx_api --dry-run
+uv run python -m ingestion.run --target vn_danang_rentals_fazwaz --no-alerts
 uv run python -m ingestion.run --target vn_danang_ngu_hanh_son_rentals_fazwaz --no-alerts
 uv run python -m ingestion.run --connector dotproperty --max-pages 15 --no-alerts
 ```
@@ -134,6 +141,8 @@ uv run --directory transform dbt source freshness --profiles-dir .
 ## Roadmap
 
 * [x] **Phase 1 — Core Ingestion & Raw Storage:** Pydantic data contracts, resilient HTTP client, streaming Postgres `JSONB` loader, Docker Compose blueprint.
+* [ ] **Phase 2 — Live Data Collection:** CLI runner (`run.py`), daily FX + FazWaz rental connectors, and Telegram alerts implemented; scheduled cloud execution next.
+* [ ] **Phase 3 — Warehouse Modeling (`dbt Core`):** `staging` views, `intermediate` currency/district normalization, SCD Type 2 price-drop snapshots, Kimball `marts`, and automated `schema.yml` tests.
 * [x] **Phase 2 — Live Data Collection:** CLI runner (`run.py`), daily FX + FazWaz + Dot Property connectors across 6 Da Nang/HCMC districts, Neon Postgres raw storage, Telegram alerts module, and daily GitHub Actions workflow (`ingest.yml`).
 * [ ] **Phase 3 — Warehouse Modeling (`dbt Core`):** Isolated `transform/` project scaffolded with raw source definitions; `staging` views, `intermediate` currency/district normalization, SCD Type 2 price-drop snapshots, Kimball `marts`, and `schema.yml` tests next.
 * [ ] **Phase 4 — Delivery & DataOps:** GitHub Actions CI, Metabase dashboards, orchestration (Airflow/Dagster), and Infrastructure-as-Code (Terraform).
